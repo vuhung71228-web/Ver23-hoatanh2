@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aetheria — So sánh Mẫu A, C và E</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800;900&family=Cinzel:wght@600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #080b13;
+      color: #f3ede0;
+      font-family: "Be Vietnam Pro", system-ui, sans-serif;
+      padding: 24px 24px 32px;
+      width: 1180px;
+    }
+    h1 {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 24px;
+      color: #f8de7e;
+      margin-bottom: 4px;
+    }
+    .sub {
+      color: #9aa7bd;
+      font-size: 12.5px;
+      margin-bottom: 18px;
+    }
+    .panel {
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      background: #0b101d;
+      padding: 14px 16px 16px;
+      margin-bottom: 16px;
+    }
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .head .name {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #f5ebd2;
+    }
+    .head .hint {
+      font-size: 11.5px;
+      color: #8f9eb5;
+    }
+    .head .pick {
+      font-size: 10px;
+      font-weight: 800;
+      color: #14110b;
+      background: #f8de7e;
+      padding: 2px 7px;
+      border-radius: 4px;
+      margin-left: 8px;
+      letter-spacing: 0.06em;
+    }
+    .grid-compare {
+      display: grid;
+      grid-template-columns: 1fr 330px;
+      gap: 14px;
+      align-items: stretch;
+    }
+    /* Simulated dark arena background with dimmed cards beneath the top banner */
+    .arena {
+      position: relative;
+      height: 150px;
+      border-radius: 10px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 55% 70% at 24% 68%, var(--c-20), transparent 60%),
+        radial-gradient(ellipse 45% 60% at 76% 62%, rgba(255, 255, 255, 0.04), transparent 55%),
+        linear-gradient(180deg, #0d1222 0%, #090d18 65%, #060911 100%);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .arena-cards {
+      position: absolute;
+      inset: auto 0 10px 0;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 28px;
+      pointer-events: none;
+    }
+    .arena.mobile .arena-cards { padding: 0 14px; }
+    .mock-side { display: flex; gap: 10px; }
+    .arena.mobile .mock-side { gap: 6px; }
+    .mock-card {
+      width: 96px;
+      height: 62px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(20, 27, 42, 0.55);
+      opacity: 0.32;
+    }
+    .arena.mobile .mock-card { width: 58px; height: 48px; }
+    .mock-card.caster {
+      opacity: 1;
+      border: 1.5px solid var(--c);
+      background: linear-gradient(160deg, rgba(28, 36, 56, 0.96), rgba(14, 18, 30, 0.96));
+      box-shadow: 0 0 24px var(--c-40), inset 0 0 14px var(--c-20);
+    }
+    .mock-card.target {
+      opacity: 0.85;
+      border-color: rgba(248, 113, 113, 0.5);
+    }
+    .arena-label {
+      position: absolute;
+      bottom: 5px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 9px;
+      color: rgba(255, 255, 255, 0.28);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .banner-slot {
+      position: absolute;
+      top: 10px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      padding: 0 12px;
+      z-index: 5;
+    }
+    .banner-slot.flush { padding: 0; top: 8px; }
+
+    /* ── Theme colors ── */
+    .t-borin  { --c: #f59e0b; --c2: #fde68a; --c-20: rgba(245,158,11,.20); --c-40: rgba(245,158,11,.42); --c-60: rgba(245,158,11,.62); --c-80: rgba(245,158,11,.82); }
+    .t-aurion { --c: #fde047; --c2: #fef9c3; --c-20: rgba(253,224,71,.22); --c-40: rgba(253,224,71,.42); --c-60: rgba(253,224,71,.62); --c-80: rgba(253,224,71,.82); }
+    .t-grom   { --c: #ef4444; --c2: #fecaca; --c-20: rgba(239,68,68,.20);  --c-40: rgba(239,68,68,.42);  --c-60: rgba(239,68,68,.62);  --c-80: rgba(239,68,68,.82); }
+
+    /* ── STYLE A: Cinematic Dark Fantasy ── */
+    .style-a {
+      position: relative;
+      min-width: 62%;
+      max-width: 96%;
+      padding: 8px 34px 9px;
+      text-align: center;
+      background: linear-gradient(90deg, transparent 0%, rgba(5, 8, 16, 0.86) 18%, rgba(5, 8, 16, 0.94) 50%, rgba(5, 8, 16, 0.86) 82%, transparent 100%);
+    }
+    .style-a::before,
+    .style-a::after {
+      content: "";
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, var(--c) 36%, #ffffff 50%, var(--c) 64%, transparent 100%);
+    }
+    .style-a::before { top: 0; }
+    .style-a::after { bottom: 0; }
+    .style-a .meta {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--c2);
+      opacity: 0.92;
+      margin-bottom: 1px;
+      white-space: nowrap;
+    }
+    .style-a .title {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      background: linear-gradient(180deg, #ffffff 10%, var(--c2) 55%, var(--c) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 12px var(--c-60));
+      white-space: nowrap;
+    }
+    .arena.mobile .style-a { min-width: 96%; padding: 6px 14px 7px; }
+    .arena.mobile .style-a .meta { font-size: 7.5px; letter-spacing: 0.14em; }
+    .arena.mobile .style-a .title { font-size: 13.5px; letter-spacing: 0.04em; }
+
+    /* ── STYLE C: Mythic Engraved Crest ── */
+    .style-c {
+      position: relative;
+      width: 100%;
+      padding: 4px 12px 6px;
+      text-align: center;
+      background: radial-gradient(ellipse 48% 85% at 50% 45%, rgba(5, 8, 16, 0.72), transparent 80%);
+    }
+    .style-c .title {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #fbf5e4;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95), 0 0 18px var(--c-80), 0 0 32px var(--c-40);
+      white-space: nowrap;
+    }
+    .style-c .divider {
+      margin: 3px auto 3px;
+      width: 48%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .style-c .line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--c)); }
+    .style-c .line.r { background: linear-gradient(90deg, var(--c), transparent); }
+    .style-c .diamond {
+      width: 7px; height: 7px;
+      background: #fff7dc;
+      border: 1px solid var(--c);
+      transform: rotate(45deg);
+      box-shadow: 0 0 10px var(--c);
+    }
+    .style-c .meta {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--c2);
+      opacity: 0.92;
+      white-space: nowrap;
+    }
+    .arena.mobile .style-c .title { font-size: 14px; letter-spacing: 0.04em; }
+    .arena.mobile .style-c .divider { width: 78%; }
+    .arena.mobile .style-c .meta { font-size: 7.5px; letter-spacing: 0.14em; }
+
+    /* ── STYLE E: Grand Horizon Letterbox Strip ── */
+    .style-e {
+      width: 100%;
+      padding: 8px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(90deg, transparent 0%, rgba(7, 10, 18, 0.90) 8%, rgba(7, 10, 18, 0.95) 50%, rgba(7, 10, 18, 0.90) 92%, transparent 100%);
+      border-top: 1px solid var(--c-60);
+      border-bottom: 1px solid var(--c-60);
+      box-shadow: inset 0 0 24px var(--c-20), 0 6px 20px rgba(0, 0, 0, 0.75);
+    }
+    .style-e .left { display: flex; align-items: center; gap: 9px; }
+    .style-e .crest {
+      width: 9px; height: 9px; transform: rotate(45deg);
+      background: var(--c); border: 1.5px solid #fff;
+      box-shadow: 0 0 12px var(--c);
+      flex-shrink: 0;
+    }
+    .style-e .hero { font-size: 10.5px; font-weight: 800; letter-spacing: 0.14em; color: var(--c2); text-transform: uppercase; white-space: nowrap; }
+    .style-e .skill-s { font-size: 9px; color: #a9b6cb; letter-spacing: 0.06em; white-space: nowrap; }
+    .style-e .title {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 20px; font-weight: 800; letter-spacing: 0.08em;
+      background: linear-gradient(180deg, #fffdf4 15%, var(--c2) 60%, var(--c) 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 14px var(--c-60));
+      white-space: nowrap;
+    }
+    .style-e .tag { font-size: 9px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: #e6dcc4; opacity: 0.85; white-space: nowrap; }
+    .arena.mobile .style-e { padding: 6px 12px; flex-direction: column; gap: 1px; text-align: center; }
+    .arena.mobile .style-e .tag, .arena.mobile .style-e .skill-s, .arena.mobile .style-e .crest { display: none; }
+    .arena.mobile .style-e .hero { font-size: 7.5px; }
+    .arena.mobile .style-e .title { font-size: 13.5px; letter-spacing: 0.04em; }
+
+    /* ── BONUS HYBRID: Mẫu C+A cho tướng thường, Mẫu E cho Thiên giới / Boss ── */
+    .style-ac {
+      position: relative;
+      min-width: 60%;
+      max-width: 96%;
+      padding: 6px 34px 7px;
+      text-align: center;
+      background: linear-gradient(90deg, transparent 0%, rgba(5, 8, 16, 0.84) 20%, rgba(5, 8, 16, 0.92) 50%, rgba(5, 8, 16, 0.84) 80%, transparent 100%);
+    }
+    .style-ac .meta {
+      font-size: 8.5px; font-weight: 700; letter-spacing: 0.24em;
+      text-transform: uppercase; color: var(--c2); opacity: 0.9;
+      margin-bottom: 1px;
+    }
+    .style-ac .title {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 21px; font-weight: 800; letter-spacing: 0.07em;
+      background: linear-gradient(180deg, #ffffff 10%, var(--c2) 58%, var(--c) 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.95)) drop-shadow(0 0 14px var(--c-60));
+      white-space: nowrap;
+    }
+    .style-ac .divider {
+      margin: 4px auto 0; width: 68%;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .style-ac .line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--c)); }
+    .style-ac .line.r { background: linear-gradient(90deg, var(--c), transparent); }
+    .style-ac .diamond {
+      width: 6px; height: 6px; background: #fffdf2;
+      border: 1px solid var(--c); transform: rotate(45deg);
+      box-shadow: 0 0 8px var(--c);
+    }
+    .arena.mobile .style-ac { min-width: 96%; padding: 5px 12px 6px; }
+    .arena.mobile .style-ac .meta { font-size: 7.5px; letter-spacing: 0.14em; }
+    .arena.mobile .style-ac .title { font-size: 13.5px; letter-spacing: 0.04em; }
+    .arena.mobile .style-ac .divider { width: 80%; }
+
+    .pros {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: #b4c0d4;
+      display: flex;
+      gap: 20px;
+    }
+    .pros b { color: #f8de7e; }
+  </style>
+</head>
+<body>
+  <h1>Đặt cạnh nhau trong sân đấu: Mẫu A, C và E</h1>
+  <p class="sub">Bên trái là màn hình <b>Desktop</b>, bên phải là <b>Điện thoại (330px)</b> — có cả thẻ tướng làm nền phía dưới để bạn thấy độ thoáng và dễ đọc.</p>
+
+  <!-- A -->
+  <div class="panel">
+    <div class="head">
+      <div class="name">Mẫu A — Thanh chữ điện ảnh (Cinematic)</div>
+      <div class="hint">Sạch, gọn, cân đối giữa Desktop &amp; Mobile</div>
+    </div>
+    <div class="grid-compare">
+      <div class="arena t-borin">
+        <div class="banner-slot"><div class="style-a"><div class="meta">Borin Thạch Phủ · Lốc Xoáy</div><div class="title">SONG PHỦ LIỆT ĐỊA TRẢM</div></div></div>
+        <div class="arena-cards"><div class="mock-side"><div class="mock-card caster"></div><div class="mock-card"></div></div><div class="mock-side"><div class="mock-card target"></div><div class="mock-card"></div></div></div>
+        <div class="arena-label">Desktop</div>
+      </div>
+      <div class="arena mobile t-borin">
+        <div class="banner-slot"><div class="style-a"><div class="meta">Borin Thạch Phủ · Lốc Xoáy</div><div class="title">SONG PHỦ LIỆT ĐỊA TRẢM</div></div></div>
+        <div class="arena-cards"><div class="mock-side"><div class="mock-card caster"></div><div class="mock-card"></div></div><div class="mock-side"><div class="mock-card target"></div><div class="mock-card"></div></div></div>
+        <div class="arena-label">Mobile</div>
+      </div>
+    </div>
+    <div class="pros"><span><b>+</b> Đọc cực rõ dù nền VFX sáng rực</span><span><b>+</b> Chuyển màu ánh kim đẹp ở cả tướng thường lẫn Boss</span></div>
+  </div>
+
+  <!-- C -->
+  <div class="panel">
+    <div class="head">
+      <div class="name">Mẫu C — Bích chương cổ ngữ không nền (Mythic)</div>
+      <div class="hint">Thanh thoát, ít che màn hình nhất</div>
+    </div>
+    <div class="grid-compare">
+      <div class="arena t-grom">
+        <div class="banner-slot"><div class="style-c"><div class="title">Sói Tuyết Nguyệt Nha</div><div class="divider"><span class="line"></span><span class="diamond"></span><span class="line r"></span></div><div class="meta">Grom Răng Sói · Lốc Xoáy</div></div></div>
+        <div class="arena-cards"><div class="mock-side"><div class="mock-card caster"></div><div class="mock-card"></div></div><div class="mock-side"><div class="mock-card target"></div><div class="mock-card"></div></div></div>
+        <div class="arena-label">Desktop</div>
+      </div>
+      <div class="arena mobile t-grom">
+        <div class="banner-slot"><div class="style-c"><div class="title">Sói Tuyết Nguyệt Nha</div><div class="divider"><span class="line"></span><span class="diamond"></span><span class="line r"></span></div><div class="meta">Grom Răng Sói · Lốc Xoáy</div></div></div>
+        <div class="arena-cards"><div class="mock-side"><div class="mock-card caster"></div><div class="mock-card"></div></div><div class="mock-side"><div class="mock-card target"></div><div class="mock-card"></div></div></div>
+        <div class="arena-label">Mobile</div>
+      </div>
+    </div>
+    <div class="pros"><span><b>+</b> Đậm chất Dark Fantasy (kiểu Elden Ring)</span><span><b>−</b> Khi chiêu nổ trắng sáng ngay sau chữ thì độ tương phản thấp hơn A/E một chút</span></div>
+  </div>
+
+  <!-- E -->
+  <div class="panel">
+    <div class="head">
+      <div class="name">Mẫu E — Băng ngang toàn màn hình (Grand Horizon)</div>
+      <div class="hint">Hoành tráng nhất, cực hợp Thiên giới / Boss</div>
+    </div>
+    <div class="grid-compare">
+      <div class="arena t-aurion">
+        <div class="banner-slot flush"><div class="style-e"><div class="left"><span class="crest"></span><div><div class="hero">Aurion</div><div class="skill-s">Thánh Quang Phán Quyết</div></div></div><div class="title">CỬU DƯƠNG THÁNH QUANG</div><div class="tag">Thiên Giới</div></div></div>
+        <div class="arena-cards"><div class="mock-side"><div class="mock-card caster"></div><div class="mock-card"></div></div><div class="mock-side"><div class="mock-card target"></div><div class="mock-card"></div></div></div>
+        <div class="arena-label">Desktop</div>
+      </div>
+      <div class="arena mobile t-aurion">
+        <div class="banner-slot flush"><div class="style-e"><div class="left"><div><div class="hero">Aurion · Thiên Giới</div></div></div><div class="title">CỬU DƯƠNG THÁNH QUANG</div><div class="tag">Thiên Giới</div></div></div>
+        <div class="arena-cards"><div class="mock-side"><div class="mock-card caster"></div><div class="mock-card"></div></div><div class="mock-side"><div class="mock-card target"></div><div class="mock-card"></div></div></div>
+        <div class="arena-label">Mobile</div>
+      </div>
+    </div>
+    <div class="pros"><span><b>+</b> Tạo phân cấp cực đã giữa tướng thường và Thiên giới / Boss</span><span><b>−</b> Nếu dùng cho MỌI tướng thì sẽ hơi dày khi ult liên tiếp</span></div>
+  </div>
+
+  <!-- Hybrid A+C -->
+  <div class="panel" style="border-color: rgba(248, 222, 126, 0.32);">
+    <div class="head">
+      <div class="name">Gợi ý kết hợp: A×C cho tướng thường + E cho Thiên giới &amp; Boss <span class="pick">KHUYÊN DÙNG</span></div>
+      <div class="hint">Kết hợp điểm sáng thoi của C + nền đọc rõ &amp; chữ ánh kim của A</div>
+    </div>
+    <div class="grid-compare">
+      <div class="arena t-borin">
+        <div class="banner-slot"><div class="style-ac"><div class="meta">Borin Thạch Phủ · Lốc Xoáy</div><div class="title">SONG PHỦ LIỆT ĐỊA TRẢM</div><div class="divider"><span class="line"></span><span class="diamond"></span><span class="line r"></span></div></div></div>
+        <div class="arena-cards"><div class="mock-side"><div class="mock-card caster"></div><div class="mock-card"></div></div><div class="mock-side"><div class="mock-card target"></div><div class="mock-card"></div></div></div>
+        <div class="arena-label">Desktop (Tướng thường)</div>
+      </div>
+      <div class="arena mobile t-borin">
+        <div class="banner-slot"><div class="style-ac"><div class="meta">Borin Thạch Phủ · Lốc Xoáy</div><div class="title">SONG PHỦ LIỆT ĐỊA TRẢM</div><div class="divider"><span class="line"></span><span class="diamond"></span><span class="line r"></span></div></div></div>
+        <div class="arena-cards"><div class="mock-side"><div class="mock-card caster"></div><div class="mock-card"></div></div><div class="mock-side"><div class="mock-card target"></div><div class="mock-card"></div></div></div>
+        <div class="arena-label">Mobile</div>
+      </div>
+    </div>
+    <div class="pros"><span><b>+</b> Gọn và cực rõ cho tướng thường, bùng nổ đẳng cấp toàn màn hình riêng cho Thiên giới / Boss</span></div>
+  </div>
+</body>
+</html>

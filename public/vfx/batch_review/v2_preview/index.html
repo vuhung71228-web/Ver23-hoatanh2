@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Duyệt VFX Đợt 1 (Bản Liền Mạch) — Mẫu 5 × 4x4</title>
+  <style>
+    body { margin:0; padding:24px; background:#090a12; color:#f1f5f9; font-family:system-ui,sans-serif; }
+    h1 { font-size:20px; margin:0 0 8px; }
+    p { color:#94a3b8; font-size:14px; margin:0 0 20px; line-height:1.5; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; margin-bottom:24px; }
+    .card { background:#111424; border:1px solid #1f2742; border-radius:12px; padding:14px; }
+    .card h2 { font-size:15px; margin:0 0 6px; }
+    .meta { font-size:12px; color:#94a3b8; margin-bottom:10px; }
+    img { width:100%; border-radius:8px; display:block; background:#070810; }
+    .compare { max-width:1040px; }
+    .tag { display:inline-block; background:#1d4ed8; color:#fff; font-size:11px; padding:2px 8px; border-radius:999px; margin-left:6px; vertical-align:middle; }
+  </style>
+</head>
+<body>
+  <h1>Duyệt VFX Đợt 1 — Bản Liền Mạch 100% <span class="tag">v3</span></h1>
+  <p>Đã bỏ kiểu ghép 2 ảnh rời. Mỗi tướng được vẽ trên <strong>1 sheet 4×3 duy nhất</strong> với <strong>1 vật thể neo cố định vị trí</strong> qua cả 12 frame (đúng cách <em>h_tempestrix / h_coralwarden / h_tideguard</em> của Ver23-Ho-t-nh làm), giữ nguyên độ giật lực (+51%→+53%) và tan gắt (-62%→-67%). Chưa ghi đè vào game.</p>
+  <div class="grid">
+    <div class="card">
+      <h2>1. Morwen Vực Tối (h_morwen)</h2>
+      <div class="meta">Liền mạch IoU 38% (đỉnh 74%) · +51% JUMP · -62% DROP · 5.7% HOT · 196 KB</div>
+      <img src="./h_morwen_v2_anim.webp?v=3" alt="h_morwen cohesive preview" />
+    </div>
+    <div class="card">
+      <h2>2. Nyx'alis Vực Tối (h_deepstrike)</h2>
+      <div class="meta">Liền mạch IoU 46% (đỉnh 78%) · +53% JUMP · -67% DROP · 15.1% HOT · 199 KB</div>
+      <img src="./h_deepstrike_v2_anim.webp?v=3" alt="h_deepstrike cohesive preview" />
+    </div>
+    <div class="card">
+      <h2>3. Vex Cánh Sắt (h_vex)</h2>
+      <div class="meta">Liền mạch IoU 37% (đỉnh 85%) · +51% JUMP · -64% DROP · 11.9% HOT · 237 KB</div>
+      <img src="./h_vex_v2_anim.webp?v=3" alt="h_vex cohesive preview" />
+    </div>
+  </div>
+  <div class="card compare">
+    <h2>So sánh trực tiếp: CŨ (hàng trên) vs MỚI LIỀN MẠCH (hàng dưới)</h2>
+    <div class="meta">Thứ tự: h_morwen → h_deepstrike → h_vex</div>
+    <img src="./old_vs_new_compare.jpg?v=3" alt="Old vs New cohesive comparison" />
+  </div>
+</body>
+</html>

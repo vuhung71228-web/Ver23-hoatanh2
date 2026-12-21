@@ -1,0 +1,874 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aetheria — So sánh hoạt ảnh A×C & Bố cục lệch 1 bên</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #070a12;
+      color: #f3ede0;
+      font-family: "Be Vietnam Pro", system-ui, sans-serif;
+      width: 1120px;
+      padding: 20px 22px 24px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(248, 222, 126, 0.16);
+    }
+    .header h1 {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 22px;
+      color: #f8de7e;
+      letter-spacing: 0.02em;
+    }
+    .header p {
+      font-size: 11.5px;
+      color: #9aa7bd;
+      margin-top: 2px;
+    }
+    .timer-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: #e8d396;
+      border: 1px solid rgba(248, 222, 126, 0.28);
+      background: rgba(248, 222, 126, 0.08);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.06em;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .card {
+      background: #0b101c;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 11px 12px 12px;
+    }
+    .card.highlight {
+      border-color: rgba(248, 222, 126, 0.36);
+      box-shadow: 0 0 0 1px rgba(248, 222, 126, 0.08) inset;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .card-title {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #f5ebd2;
+    }
+    .badge {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+    .badge.old { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.28); }
+    .badge.rec { background: #f8de7e; color: #161108; }
+    .badge.alt { background: rgba(56, 189, 248, 0.14); color: #bae6fd; border: 1px solid rgba(56, 189, 248, 0.28); }
+    .card-note {
+      font-size: 10.5px;
+      color: #8f9eb5;
+      margin-top: 7px;
+      line-height: 1.4;
+    }
+    .card-note b { color: #e8d396; font-weight: 700; }
+
+    /* Simulated Left-vs-Right Combat Arena */
+    .arena {
+      --c: #f59e0b;
+      --c2: #fde68a;
+      --c-20: rgba(245,158,11,.20);
+      --c-45: rgba(245,158,11,.45);
+      --c-75: rgba(245,158,11,.75);
+      position: relative;
+      height: 186px;
+      border-radius: 9px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 46% 62% at 24% 68%, var(--c-20), transparent 64%),
+        radial-gradient(ellipse 38% 55% at 78% 66%, rgba(239,68,68,0.10), transparent 60%),
+        linear-gradient(180deg, #0b1020 0%, #070a14 68%, #04060c 100%);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .arena.enemy {
+      --c: #ef4444;
+      --c2: #fecaca;
+      --c-20: rgba(239,68,68,.20);
+      --c-45: rgba(239,68,68,.45);
+      --c-75: rgba(239,68,68,.75);
+      background:
+        radial-gradient(ellipse 46% 62% at 76% 68%, var(--c-20), transparent 64%),
+        radial-gradient(ellipse 38% 55% at 22% 66%, rgba(56,189,248,0.08), transparent 60%),
+        linear-gradient(180deg, #0b1020 0%, #070a14 68%, #04060c 100%);
+    }
+    .arena.side-wide { height: 170px; }
+    .arena-cards {
+      position: absolute;
+      inset: auto 0 16px 0;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 22px;
+      pointer-events: none;
+    }
+    .side-lbl {
+      position: absolute;
+      bottom: 2px;
+      font-size: 7.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.28);
+    }
+    .side-lbl.l { left: 22px; color: rgba(122,182,232,0.52); }
+    .side-lbl.r { right: 22px; color: rgba(248,113,113,0.48); }
+    .squad { display: flex; gap: 10px; align-items: flex-end; margin-bottom: 4px; }
+    .hero-card {
+      width: 92px;
+      height: 60px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: linear-gradient(160deg, rgba(22,30,48,0.52), rgba(10,14,24,0.52));
+      opacity: 0.34;
+    }
+    .hero-card.caster {
+      opacity: 1;
+      border: 1.5px solid var(--c);
+      background: linear-gradient(160deg, rgba(36,30,22,0.95), rgba(14,16,26,0.96));
+      box-shadow: 0 0 26px var(--c-45), inset 0 0 16px var(--c-20);
+      position: relative;
+    }
+    .hero-card.caster::after {
+      content: "BORIN";
+      position: absolute;
+      bottom: 5px;
+      left: 8px;
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--c2);
+    }
+    .arena.enemy .hero-card.caster::after { content: "GROM"; }
+    .hero-card.target {
+      opacity: 0.85;
+      border-color: rgba(248,113,113,0.55);
+      box-shadow: 0 0 12px rgba(248,113,113,0.2);
+    }
+
+    /* Full-width side section (Vertical comparison) */
+    .bottom-row {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 14px;
+    }
+
+    /* Controlled timeline via JS (--p: 0..1) so GIF capture is razor-sharp */
+    .diamond {
+      display: inline-block;
+      background: #fffdf2;
+      border: 1px solid var(--c);
+      transform: rotate(45deg);
+      box-shadow: 0 0 10px var(--c);
+    }
+    .metal-text {
+      font-family: "Playfair Display", Georgia, serif;
+      font-weight: 800;
+      text-transform: uppercase;
+      background-image: linear-gradient(
+        112deg,
+        var(--c2) 0%,
+        #fff5d6 18%,
+        var(--c) 31%,
+        #ffffff 42%,
+        #fffef8 48%,
+        #ffffff 52%,
+        var(--c2) 64%,
+        #fff5d6 80%,
+        var(--c2) 100%
+      );
+      background-size: 260% 100%;
+      background-position: var(--shine-pos, 110%) 50%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.95)) drop-shadow(0 0 14px var(--c-45));
+    }
+
+    /* ── 0. CURRENT A×C (flat block fade) ── */
+    .v-old {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      width: 82%;
+      padding: 8px 24px 9px;
+      text-align: center;
+      overflow: hidden;
+      background: linear-gradient(90deg, transparent 0%, rgba(5,8,16,0.86) 18%, rgba(5,8,16,0.92) 50%, rgba(5,8,16,0.86) 82%, transparent 100%);
+      transform-origin: center;
+    }
+    .v-old .meta {
+      font-size: 8.5px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--c2); opacity: 0.9; margin-bottom: 2px; white-space: nowrap;
+    }
+    .v-old .title {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 19px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+      background: linear-gradient(180deg, #fff 10%, var(--c2) 56%, var(--c) 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.95)) drop-shadow(0 0 12px var(--c-45));
+      white-space: nowrap;
+    }
+    .v-old .div {
+      margin: 4px auto 0; width: 68%; display: flex; align-items: center; gap: 6px;
+    }
+    .v-old .ln { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--c)); }
+    .v-old .ln.r { background: linear-gradient(90deg, var(--c), transparent); }
+    .v-old .box-shine {
+      position: absolute; inset: 0 auto 0 0; width: 64px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+    }
+
+    /* ── 1. M1: A×C CENTER IGNITION (upgraded motion) ── */
+    .v-m1 {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      padding: 8px 26px 9px;
+      text-align: center;
+      pointer-events: none;
+    }
+    .v-m1 .mist {
+      position: absolute; inset: -4px -10px;
+      background:
+        radial-gradient(ellipse 52% 95% at 50% 48%, rgba(4, 7, 15, 0.90) 0%, rgba(4, 7, 15, 0.56) 54%, transparent 100%),
+        linear-gradient(90deg, transparent 0%, rgba(4,7,15,0.38) 22%, rgba(4,7,15,0.52) 50%, rgba(4,7,15,0.38) 78%, transparent 100%);
+      pointer-events: none;
+    }
+    .v-m1 .meta {
+      position: relative;
+      font-size: 8.5px; font-weight: 700; text-transform: uppercase;
+      color: var(--c2); margin-bottom: 1px; white-space: nowrap;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.95);
+    }
+    .v-m1 .title {
+      position: relative;
+      font-size: 20px; line-height: 1.18; white-space: nowrap;
+    }
+    .v-m1 .div {
+      position: relative;
+      margin: 5px auto 0; width: 76%; display: flex; align-items: center; gap: 8px;
+    }
+    .v-m1 .ln {
+      flex: 1; height: 1px;
+      background: linear-gradient(90deg, transparent 0%, var(--c) 70%, #fffdf2 100%);
+      transform-origin: right center;
+    }
+    .v-m1 .ln.r {
+      background: linear-gradient(90deg, #fffdf2 0%, var(--c) 30%, transparent 100%);
+      transform-origin: left center;
+    }
+    .v-m1 .flare {
+      position: absolute; left: 50%; top: 58%;
+      width: 220px; height: 2px;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(ellipse at center, #ffffff 0%, var(--c2) 30%, var(--c) 55%, transparent 78%);
+      box-shadow: 0 0 18px 2px var(--c);
+      pointer-events: none;
+    }
+    .v-m1 .starburst {
+      position: absolute; left: 50%; top: 58%;
+      width: 44px; height: 44px;
+      transform: translate(-50%, -50%) rotate(45deg);
+      background: radial-gradient(circle, rgba(255,255,255,0.95) 0%, var(--c2) 24%, var(--c-45) 48%, transparent 72%);
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+
+    /* ── 2. M2: SIDE-ANCHORED HORIZONTAL BLADE (Left=Hero / Right=Enemy) ── */
+    .v-m2 {
+      position: absolute;
+      top: 16px;
+      left: 20px;
+      display: flex;
+      align-items: stretch;
+      gap: 11px;
+      max-width: 78%;
+      pointer-events: none;
+    }
+    .v-m2.right {
+      left: auto;
+      right: 20px;
+      flex-direction: row-reverse;
+      text-align: right;
+    }
+    .v-m2 .mist {
+      position: absolute;
+      inset: -8px -28px -8px -14px;
+      background: linear-gradient(90deg, rgba(4, 7, 15, 0.90) 0%, rgba(4, 7, 15, 0.68) 60%, transparent 100%);
+      pointer-events: none;
+    }
+    .v-m2.right .mist {
+      inset: -8px -14px -8px -28px;
+      background: linear-gradient(270deg, rgba(4, 7, 15, 0.90) 0%, rgba(4, 7, 15, 0.68) 60%, transparent 100%);
+    }
+    .v-m2 .spine {
+      position: relative;
+      width: 3px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, transparent 0%, #fffdf2 22%, var(--c) 58%, transparent 100%);
+      box-shadow: 0 0 12px var(--c), 0 0 24px var(--c-45);
+      transform-origin: center;
+      flex-shrink: 0;
+    }
+    .v-m2 .spine .gem {
+      position: absolute;
+      left: 50%; top: 50%;
+      width: 8px; height: 8px;
+      transform: translate(-50%, -50%) rotate(45deg);
+      background: #fffdf2; border: 1px solid var(--c);
+      box-shadow: 0 0 12px var(--c);
+    }
+    .v-m2 .body {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 2px 0;
+    }
+    .v-m2 .meta {
+      font-size: 8.5px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--c2); white-space: nowrap;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.95);
+    }
+    .v-m2 .title {
+      font-size: 19px; line-height: 1.18; letter-spacing: 0.05em; white-space: nowrap;
+    }
+    .v-m2 .rule {
+      margin-top: 4px;
+      height: 1px;
+      width: 100%;
+      background: linear-gradient(90deg, #fffdf2 0%, var(--c) 45%, transparent 100%);
+      transform-origin: left center;
+    }
+    .v-m2.right .rule {
+      background: linear-gradient(270deg, #fffdf2 0%, var(--c) 45%, transparent 100%);
+      transform-origin: right center;
+    }
+
+    /* ── 3. M3: SIDE STACKED ASYMMETRIC PLAQUE (2-line Editorial) ── */
+    .v-m3 {
+      position: absolute;
+      top: 14px;
+      left: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .v-m3 .mist {
+      position: absolute;
+      inset: -10px -40px -10px -16px;
+      background: radial-gradient(ellipse 88% 92% at 18% 48%, rgba(4, 7, 15, 0.90) 0%, rgba(4, 7, 15, 0.56) 56%, transparent 100%);
+      pointer-events: none;
+    }
+    .v-m3 .crest-col {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      height: 68px;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .v-m3 .bar {
+      width: 1.5px; flex: 1;
+      background: linear-gradient(180deg, transparent, var(--c));
+      transform-origin: bottom center;
+    }
+    .v-m3 .bar.b {
+      background: linear-gradient(180deg, var(--c), transparent);
+      transform-origin: top center;
+    }
+    .v-m3 .body { position: relative; }
+    .v-m3 .meta {
+      font-size: 8px; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase;
+      color: var(--c2); margin-bottom: 2px;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.95);
+    }
+    .v-m3 .line1 {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 12.5px; font-weight: 700; font-style: italic;
+      letter-spacing: 0.14em; text-transform: uppercase;
+      color: #f7eed6;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.95);
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+    .v-m3 .line2 {
+      font-size: 21px; line-height: 1.22; letter-spacing: 0.05em; white-space: nowrap;
+    }
+    .v-m3 .under {
+      margin-top: 5px; height: 1px; width: 92%;
+      background: linear-gradient(90deg, var(--c), #fffdf2 28%, var(--c) 62%, transparent 100%);
+      transform-origin: left center;
+    }
+    .v-m3 .spark {
+      position: absolute;
+      width: 3px; height: 3px; border-radius: 99px;
+      background: #fffdf2;
+      box-shadow: 0 0 8px var(--c);
+      pointer-events: none;
+    }
+
+    /* ── 4. M4: VERTICAL CALLIGRAPHY SIDE RIBBON (honest demo) ── */
+    .v-m4 {
+      position: absolute;
+      top: 12px;
+      bottom: 16px;
+      left: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .v-m4 .v-mist {
+      position: absolute;
+      inset: -12px -18px -12px -16px;
+      background: linear-gradient(90deg, rgba(4,7,15,0.92), rgba(4,7,15,0.62) 66%, transparent);
+    }
+    .v-m4 .v-line {
+      position: relative;
+      width: 1.5px; height: 100%;
+      background: linear-gradient(180deg, transparent, var(--c) 20%, #fffdf2 50%, var(--c) 80%, transparent);
+    }
+    .v-m4 .v-text {
+      position: relative;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--c2);
+      text-shadow: 0 2px 6px rgba(0,0,0,0.95), 0 0 10px var(--c-45);
+      max-height: 142px;
+    }
+    .v-m4-explain {
+      position: absolute;
+      top: 24px;
+      left: 68px;
+      right: 20px;
+      font-size: 11px;
+      line-height: 1.55;
+      color: #c2ccdc;
+    }
+    .v-m4-explain b { color: #fca5a5; }
+    .v-m4-explain .ok { color: #86efac; font-weight: 700; }
+
+    /* Shared subtle ember particles for M1/M2 */
+    .ember {
+      position: absolute;
+      width: 3px; height: 3px;
+      background: #fffdf2;
+      border-radius: 50%;
+      box-shadow: 0 0 7px 1px var(--c);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>Nâng cấp hoạt ảnh A×C &amp; Thử bố cục lệch 1 bên</h1>
+      <p>Đặt cạnh nhau cùng 1 nhịp thời gian (0 → 1.8 giây) để cảm nhận rõ sự khác biệt giữa "hiện cả cục" và "tụ lực có nhịp".</p>
+    </div>
+    <div class="timer-pill" id="timer">0.00s · NHỊP CHỚP</div>
+  </div>
+
+  <div class="grid">
+    <!-- CURRENT -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">0. A×C hiện tại trong game</div>
+        <span class="badge old">Hơi cứng</span>
+      </div>
+      <div class="arena">
+        <div class="v-old" id="el-old">
+          <div class="box-shine" id="old-shine"></div>
+          <div class="meta">Borin Thạch Phủ · Lốc Xoáy</div>
+          <div class="title">SONG PHỦ LIỆT ĐỊA TRẢM</div>
+          <div class="div"><span class="ln"></span><span class="diamond" style="width:6px;height:6px;"></span><span class="ln r"></span></div>
+        </div>
+        <div class="arena-cards">
+          <div class="squad"><div class="hero-card caster"></div><div class="hero-card"></div></div>
+          <div class="squad"><div class="hero-card target"></div><div class="hero-card"></div></div>
+        </div>
+        <span class="side-lbl l">Đồng minh</span><span class="side-lbl r">Kẻ địch</span>
+      </div>
+      <div class="card-note">Cả khối mờ-rõ <b>cùng lúc</b>, giữa chừng đứng im hoàn toàn, vệt sáng là thanh trắng chạy cắt mép hộp.</div>
+    </div>
+
+    <!-- M1: UPGRADED CENTER -->
+    <div class="card highlight">
+      <div class="card-head">
+        <div class="card-title">1. A×C Giữa nâng cấp — "Chém sáng &amp; Tụ chữ"</div>
+        <span class="badge rec">Đẹp nhất (Ngang)</span>
+      </div>
+      <div class="arena">
+        <div class="v-m1" id="el-m1">
+          <div class="mist" id="m1-mist"></div>
+          <div class="starburst" id="m1-burst"></div>
+          <div class="flare" id="m1-flare"></div>
+          <div class="meta" id="m1-meta">Borin Thạch Phủ · Lốc Xoáy</div>
+          <div class="title metal-text" id="m1-title">SONG PHỦ LIỆT ĐỊA TRẢM</div>
+          <div class="div">
+            <span class="ln" id="m1-ln-l"></span>
+            <span class="diamond" id="m1-gem" style="width:7px;height:7px;flex-shrink:0;"></span>
+            <span class="ln r" id="m1-ln-r"></span>
+          </div>
+          <span class="ember" id="m1-e1" style="left:36%;top:64%;"></span>
+          <span class="ember" id="m1-e2" style="left:64%;top:58%;"></span>
+          <span class="ember" id="m1-e3" style="left:50%;top:72%;"></span>
+        </div>
+        <div class="arena-cards">
+          <div class="squad"><div class="hero-card caster"></div><div class="hero-card"></div></div>
+          <div class="squad"><div class="hero-card target"></div><div class="hero-card"></div></div>
+        </div>
+        <span class="side-lbl l">Đồng minh</span><span class="side-lbl r">Kẻ địch</span>
+      </div>
+      <div class="card-note"><b>Thứ tự 3 nhịp:</b> thoi bùng sáng xé đường kẻ → chữ co khoảng cách + nét dần → ánh kim quét <b>bên trong nét chữ</b> &amp; tàn lửa bay.</div>
+    </div>
+
+    <!-- M2: SIDE ANCHORED HORIZONTAL (LEFT HERO) -->
+    <div class="card highlight">
+      <div class="card-head">
+        <div class="card-title">2. A×C Lệch 1 bên theo phe (Trái = Ta / Phải = Địch)</div>
+        <span class="badge rec">Rất hợp sân 2 bên</span>
+      </div>
+      <div class="arena">
+        <div class="v-m2" id="el-m2l">
+          <div class="mist" id="m2l-mist"></div>
+          <div class="spine" id="m2l-spine"><span class="gem" id="m2l-gem"></span></div>
+          <div class="body">
+            <div class="meta" id="m2l-meta">Borin Thạch Phủ · Lốc Xoáy</div>
+            <div class="title metal-text" id="m2l-title">SONG PHỦ LIỆT ĐỊA TRẢM</div>
+            <div class="rule" id="m2l-rule"></div>
+          </div>
+        </div>
+        <div class="arena-cards">
+          <div class="squad"><div class="hero-card caster"></div><div class="hero-card"></div></div>
+          <div class="squad"><div class="hero-card target"></div><div class="hero-card"></div></div>
+        </div>
+        <span class="side-lbl l">Đồng minh</span><span class="side-lbl r">Kẻ địch</span>
+      </div>
+      <div class="card-note">Trụ sáng dọc mọc lên trước, chữ <b>rút ra hướng về phía địch</b>. Để trống hoàn toàn trung tâm sân đấu &amp; phe kia!</div>
+    </div>
+
+    <!-- M3: SIDE STACKED ASYMMETRIC PLAQUE -->
+    <div class="card highlight">
+      <div class="card-head">
+        <div class="card-title">3. A×C Khối 2 dòng lệch bên (Kiểu Poster RPG)</div>
+        <span class="badge alt">Gọn đẹp trên Mobile</span>
+      </div>
+      <div class="arena">
+        <div class="v-m3" id="el-m3">
+          <div class="mist" id="m3-mist"></div>
+          <div class="crest-col">
+            <span class="bar" id="m3-bt"></span>
+            <span class="diamond" id="m3-gem" style="width:7px;height:7px;"></span>
+            <span class="bar b" id="m3-bb"></span>
+          </div>
+          <div class="body">
+            <div class="meta" id="m3-meta">Borin Thạch Phủ · Tuyệt kỹ</div>
+            <div class="line1" id="m3-l1">Song Phủ</div>
+            <div class="line2 metal-text" id="m3-l2">LIỆT ĐỊA TRẢM</div>
+            <div class="under" id="m3-under"></div>
+          </div>
+          <span class="spark" id="m3-s1" style="left:16%;top:72%;"></span>
+          <span class="spark" id="m3-s2" style="left:58%;top:22%;"></span>
+        </div>
+        <div class="arena-cards">
+          <div class="squad"><div class="hero-card caster"></div><div class="hero-card"></div></div>
+          <div class="squad"><div class="hero-card target"></div><div class="hero-card"></div></div>
+        </div>
+        <span class="side-lbl l">Đồng minh</span><span class="side-lbl r">Kẻ địch</span>
+      </div>
+      <div class="card-note">Tách thành <b>2 tầng cỡ chữ tương phản</b> (nghiêng mảnh + serif dày) rất sang như poster game, không bị bé xíu trên điện thoại.</div>
+    </div>
+  </div>
+
+  <!-- Bottom comparison: Enemy right-side flip vs vertical ribbon -->
+  <div class="bottom-row">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Khi Kẻ địch / Boss tung ulti — Mẫu 2 tự lật sang PHẢI</div>
+        <span class="badge alt">Đối xứng 2 phe</span>
+      </div>
+      <div class="arena enemy side-wide">
+        <div class="v-m2 right" id="el-m2r">
+          <div class="mist" id="m2r-mist"></div>
+          <div class="spine" id="m2r-spine"><span class="gem" id="m2r-gem"></span></div>
+          <div class="body">
+            <div class="meta" id="m2r-meta">Grom Răng Sói · Lốc Xoáy</div>
+            <div class="title metal-text" id="m2r-title">SÓI TUYẾT NGUYỆT NHA</div>
+            <div class="rule" id="m2r-rule"></div>
+          </div>
+        </div>
+        <div class="arena-cards">
+          <div class="squad"><div class="hero-card target"></div><div class="hero-card"></div></div>
+          <div class="squad"><div class="hero-card"></div><div class="hero-card caster"></div></div>
+        </div>
+        <span class="side-lbl l">Đồng minh</span><span class="side-lbl r">Kẻ địch</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">4. Nếu xoay dọc hoàn toàn (Vertical)</div>
+        <span class="badge old">Khó đọc với TV có dấu</span>
+      </div>
+      <div class="arena side-wide">
+        <div class="v-m4" id="el-m4">
+          <div class="v-mist"></div>
+          <div class="v-line"></div>
+          <div class="v-text">Song Phủ Liệt Địa</div>
+        </div>
+        <div class="v-m4-explain">
+          <p>Chữ xoay dọc rất hợp với <b>chữ Hán / Nhật ngắn</b>, nhưng với tiếng Việt dài + có dấu:<br/>
+          <b>−</b> Người chơi phải nghiêng đầu đọc chậm hơn lúc chiêu đang nổ.<br/>
+          <b>−</b> Dễ che mất cột tướng đầu tiên trên điện thoại.<br/>
+          <span class="ok">→ Nên dùng kiểu lệch bên ngang (Mẫu 2) hoặc 2 dòng bất đối xứng (Mẫu 3).</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+    const seg = (t, s, e) => clamp((t - s) / (e - s));
+    const easeOutExpo = (x) => (x === 1 ? 1 : 1 - Math.pow(2, -10 * x));
+    const easeOutCubic = (x) => 1 - Math.pow(1 - x, 3);
+    const easeInCubic = (x) => x * x * x;
+
+    const $ = (id) => document.getElementById(id);
+    const DUR = 1800;
+
+    function phaseLabel(t) {
+      if (t < 240) return "NHỊP 1 · CHỚP THOI & XÉ VẠCH";
+      if (t < 580) return "NHỊP 2 · TỤ CHỮ & NÉT DẦN";
+      if (t < 1420) return "NHỊP 3 · QUÉT ÁNH KIM TRONG CHỮ";
+      return "NHỊP 4 · TAN SƯƠNG & THU VẠCH";
+    }
+
+    function setTimelineMs(rawMs) {
+      const t = ((rawMs % DUR) + DUR) % DUR;
+      $("timer").textContent = `${(t / 1000).toFixed(2)}s · ${phaseLabel(t)}`;
+
+      const exit = easeInCubic(seg(t, 1460, 1780));
+      const holdDrift = seg(t, 360, 1460);
+
+      // ── 0. OLD A×C (replicates exact current CSS keyframes) ──
+      {
+        const pIn = easeOutCubic(seg(t, 0, 210));
+        const pSet = easeOutCubic(seg(t, 210, 380));
+        const pOut = seg(t, 1440, 1760);
+        const op = pIn * (1 - pOut);
+        const y = -8 * (1 - pIn) - 5 * pOut;
+        const sc = 0.96 + 0.05 * pIn - 0.01 * pSet - 0.02 * pOut;
+        const el = $("el-old");
+        el.style.opacity = op.toFixed(3);
+        el.style.transform = `translate3d(-50%, ${y}px, 0) scale(${sc.toFixed(4)})`;
+
+        const sh = seg(t, 180, 920);
+        const shOp = sh < 0.35 ? sh / 0.35 : 1 - (sh - 0.35) / 0.65;
+        const sx = -120 + 620 * sh;
+        $("old-shine").style.opacity = (Math.max(0, shOp) * 0.85).toFixed(3);
+        $("old-shine").style.transform = `translateX(${sx}px) skewX(-22deg)`;
+      }
+
+      // ── 1. M1: UPGRADED CENTER IGNITION ──
+      {
+        const mistIn = easeOutCubic(seg(t, 40, 300));
+        $("m1-mist").style.opacity = (mistIn * (1 - exit)).toFixed(3);
+
+        // Starburst flare at diamond (0 -> 380ms)
+        const bIn = seg(t, 0, 130);
+        const bOut = seg(t, 130, 420);
+        const bOp = bIn * (1 - easeOutCubic(bOut));
+        const bSc = 0.25 + 1.55 * easeOutExpo(seg(t, 0, 320));
+        $("m1-burst").style.opacity = bOp.toFixed(3);
+        $("m1-burst").style.transform = `translate(-50%, -50%) rotate(45deg) scale(${bSc.toFixed(3)})`;
+
+        const fIn = easeOutExpo(seg(t, 0, 160));
+        const fOut = easeOutCubic(seg(t, 140, 460));
+        $("m1-flare").style.opacity = (fIn * (1 - fOut)).toFixed(3);
+        $("m1-flare").style.transform = `translate(-50%, -50%) scaleX(${(0.08 + 1.4 * fIn).toFixed(3)}) scaleY(${(1 - 0.7 * fOut).toFixed(3)})`;
+
+        // Diamond + racing hairlines
+        const lnIn = easeOutExpo(seg(t, 30, 340));
+        const lnSc = lnIn * (1 - 0.9 * exit);
+        $("m1-ln-l").style.transform = `scaleX(${lnSc.toFixed(3)})`;
+        $("m1-ln-l").style.opacity = (lnIn * (1 - exit)).toFixed(3);
+        $("m1-ln-r").style.transform = `scaleX(${lnSc.toFixed(3)})`;
+        $("m1-ln-r").style.opacity = (lnIn * (1 - exit)).toFixed(3);
+
+        const gemPop = easeOutExpo(seg(t, 0, 170));
+        const gemPulse = 1 + 0.14 * Math.sin(holdDrift * Math.PI * 2);
+        $("m1-gem").style.opacity = (gemPop * (1 - exit)).toFixed(3);
+        $("m1-gem").style.transform = `rotate(45deg) scale(${((0.3 + 0.85 * gemPop) * (t > 260 ? gemPulse : 1) * (1 - 0.5 * exit)).toFixed(3)})`;
+
+        // Headline: clip wipe from center + tracking contraction + blur->sharp + in-text metallic glint
+        const tiIn = easeOutExpo(seg(t, 80, 430));
+        const track = 0.24 - 0.17 * tiIn + 0.055 * exit;
+        const blur = 5.5 * (1 - easeOutCubic(seg(t, 80, 310))) + 2.5 * exit;
+        const clipHalf = 50 * (1 - easeOutExpo(seg(t, 70, 340)));
+        const tiScale = 1.07 - 0.07 * tiIn + 0.022 * holdDrift + 0.02 * exit;
+        const shinePos = 125 - 175 * seg(t, 280, 1280);
+        const titleEl = $("m1-title");
+        titleEl.style.opacity = (easeOutCubic(seg(t, 80, 230)) * (1 - exit)).toFixed(3);
+        titleEl.style.letterSpacing = `${track.toFixed(3)}em`;
+        titleEl.style.filter = `blur(${blur.toFixed(2)}px) drop-shadow(0 2px 6px rgba(0,0,0,0.95)) drop-shadow(0 0 ${Math.round(12 + 8 * bOp)}px var(--c-45))`;
+        titleEl.style.clipPath = `inset(-20% ${clipHalf.toFixed(2)}% -20% ${clipHalf.toFixed(2)}%)`;
+        titleEl.style.transform = `scale(${tiScale.toFixed(4)})`;
+        titleEl.style.setProperty("--shine-pos", `${shinePos.toFixed(1)}%`);
+
+        // Staggered meta eyebrow
+        const mIn = easeOutCubic(seg(t, 190, 430));
+        const mEl = $("m1-meta");
+        mEl.style.opacity = (mIn * (1 - exit) * 0.94).toFixed(3);
+        mEl.style.letterSpacing = `${(0.32 - 0.09 * mIn + 0.04 * exit).toFixed(3)}em`;
+        mEl.style.transform = `translateY(${(-6 * (1 - mIn) - 4 * exit).toFixed(2)}px)`;
+
+        // Rising embers
+        [
+          ["m1-e1", 120, 1200, -14, -20],
+          ["m1-e2", 200, 1320, 16, -24],
+          ["m1-e3", 280, 1380, -6, -18],
+        ].forEach(([id, s, e, dx, dy]) => {
+          const ep = seg(t, s, e);
+          const eOp = ep < 0.25 ? ep / 0.25 : 1 - (ep - 0.25) / 0.75;
+          const ee = $(id);
+          ee.style.opacity = (Math.max(0, eOp) * 0.85 * (1 - exit)).toFixed(3);
+          ee.style.transform = `translate(${(dx * ep).toFixed(1)}px, ${(dy * easeOutCubic(ep)).toFixed(1)}px) scale(${(1 - 0.4 * ep).toFixed(2)})`;
+        });
+      }
+
+      // ── 2. M2: SIDE-ANCHORED HORIZONTAL BLADE (both Left Hero & Right Enemy) ──
+      [["m2l", 1], ["m2r", -1]].forEach(([pfx, dir]) => {
+        const spIn = easeOutExpo(seg(t, 0, 260));
+        const spSc = spIn * (1 - 0.85 * exit);
+        $(`${pfx}-spine`).style.transform = `scaleY(${spSc.toFixed(3)})`;
+        $(`${pfx}-spine`).style.opacity = (spIn * (1 - exit)).toFixed(3);
+        $(`${pfx}-mist`).style.opacity = (easeOutCubic(seg(t, 50, 320)) * (1 - exit)).toFixed(3);
+
+        const gIn = easeOutExpo(seg(t, 40, 220));
+        $(`${pfx}-gem`).style.transform = `translate(-50%, -50%) rotate(45deg) scale(${((0.2 + 0.9 * gIn) * (1 - 0.4 * exit)).toFixed(3)})`;
+
+        // Text slides out cleanly from the glowing spine using clip-path + blur-to-sharp
+        const tiIn = easeOutExpo(seg(t, 110, 440));
+        const clipPct = 100 * (1 - tiIn);
+        const slideX = (-18 * dir) * (1 - tiIn) + (6 * dir) * exit;
+        const blur = 4.5 * (1 - easeOutCubic(seg(t, 110, 320))) + 2 * exit;
+        const shine = dir > 0 ? 125 - 175 * seg(t, 300, 1280) : -30 + 175 * seg(t, 300, 1280);
+        const tiEl = $(`${pfx}-title`);
+        tiEl.style.opacity = (easeOutCubic(seg(t, 100, 240)) * (1 - exit)).toFixed(3);
+        tiEl.style.transform = `translateX(${(slideX + 2.5 * dir * holdDrift).toFixed(2)}px)`;
+        tiEl.style.clipPath = dir > 0 ? `inset(-15% ${clipPct.toFixed(2)}% -15% 0)` : `inset(-15% 0 -15% ${clipPct.toFixed(2)}%)`;
+        tiEl.style.filter = `blur(${blur.toFixed(2)}px) drop-shadow(0 2px 6px rgba(0,0,0,0.95)) drop-shadow(0 0 12px var(--c-45))`;
+        tiEl.style.setProperty("--shine-pos", `${shine.toFixed(1)}%`);
+
+        const mIn = easeOutCubic(seg(t, 200, 460));
+        $(`${pfx}-meta`).style.opacity = (mIn * (1 - exit) * 0.94).toFixed(3);
+        $(`${pfx}-meta`).style.transform = `translateX(${(-10 * dir * (1 - mIn)).toFixed(2)}px)`;
+
+        const rIn = easeOutExpo(seg(t, 140, 480));
+        $(`${pfx}-rule`).style.transform = `scaleX(${(rIn * (1 - exit)).toFixed(3)})`;
+        $(`${pfx}-rule`).style.opacity = (rIn * (1 - exit)).toFixed(3);
+      });
+
+      // ── 3. M3: SIDE STACKED ASYMMETRIC PLAQUE (2-line editorial) ──
+      {
+        $("m3-mist").style.opacity = (easeOutCubic(seg(t, 40, 320)) * (1 - exit)).toFixed(3);
+        const gemIn = easeOutExpo(seg(t, 0, 190));
+        $("m3-gem").style.opacity = (gemIn * (1 - exit)).toFixed(3);
+        $("m3-gem").style.transform = `rotate(45deg) scale(${((0.2 + 0.9 * gemIn) * (1 - 0.5 * exit)).toFixed(3)})`;
+        const bIn = easeOutExpo(seg(t, 60, 300));
+        $("m3-bt").style.transform = `scaleY(${(bIn * (1 - exit)).toFixed(3)})`;
+        $("m3-bb").style.transform = `scaleY(${(bIn * (1 - exit)).toFixed(3)})`;
+
+        const mIn = easeOutCubic(seg(t, 120, 360));
+        $("m3-meta").style.opacity = (mIn * (1 - exit) * 0.92).toFixed(3);
+        $("m3-meta").style.transform = `translateX(${(-10 * (1 - mIn)).toFixed(2)}px)`;
+
+        const l1In = easeOutExpo(seg(t, 150, 420));
+        $("m3-l1").style.opacity = (l1In * (1 - exit)).toFixed(3);
+        $("m3-l1").style.transform = `translateX(${(-14 * (1 - l1In) + 4 * exit).toFixed(2)}px)`;
+
+        const l2In = easeOutExpo(seg(t, 200, 500));
+        const l2Blur = 4.5 * (1 - easeOutCubic(seg(t, 200, 380))) + 2 * exit;
+        const l2El = $("m3-l2");
+        l2El.style.opacity = (easeOutCubic(seg(t, 200, 320)) * (1 - exit)).toFixed(3);
+        l2El.style.clipPath = `inset(-15% ${(100 * (1 - l2In)).toFixed(2)}% -15% 0)`;
+        l2El.style.transform = `translateX(${(-16 * (1 - l2In) + 2.5 * holdDrift + 6 * exit).toFixed(2)}px)`;
+        l2El.style.filter = `blur(${l2Blur.toFixed(2)}px) drop-shadow(0 2px 6px rgba(0,0,0,0.95)) drop-shadow(0 0 12px var(--c-45))`;
+        l2El.style.setProperty("--shine-pos", `${(125 - 175 * seg(t, 360, 1320)).toFixed(1)}%`);
+
+        const uIn = easeOutExpo(seg(t, 240, 560));
+        $("m3-under").style.transform = `scaleX(${(uIn * (1 - exit)).toFixed(3)})`;
+        $("m3-under").style.opacity = (uIn * (1 - exit)).toFixed(3);
+
+        [
+          ["m3-s1", 160, 1280, 10, -22],
+          ["m3-s2", 260, 1360, -8, -14],
+        ].forEach(([id, s, e, dx, dy]) => {
+          const ep = seg(t, s, e);
+          const eOp = ep < 0.25 ? ep / 0.25 : 1 - (ep - 0.25) / 0.75;
+          $(id).style.opacity = (Math.max(0, eOp) * 0.9 * (1 - exit)).toFixed(3);
+          $(id).style.transform = `translate(${(dx * ep).toFixed(1)}px, ${(dy * ep).toFixed(1)}px)`;
+        });
+      }
+
+      // ── 4. M4 vertical static subtle pulse ──
+      $("el-m4").style.opacity = (0.94 - 0.25 * exit).toFixed(3);
+    }
+
+    window.setTimelineMs = setTimelineMs;
+
+    // Auto-loop if viewed interactively in a browser
+    let start = performance.now();
+    window.__autoplay = true;
+    function tick(now) {
+      if (!window.__autoplay) return;
+      setTimelineMs((now - start) % DUR);
+      requestAnimationFrame(tick);
+    }
+    setTimelineMs(480);
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
